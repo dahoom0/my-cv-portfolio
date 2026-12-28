@@ -1,10 +1,10 @@
 import { Fragment } from 'react';
 import { MotionConfig, motion, useScroll } from 'motion/react';
 import { Github, Linkedin, MapPin, MessageCircle, Phone } from 'lucide-react';
-import photo from './assets/abdirahman.webp';
 import { facts, profile } from './data';
 import Chapters from './components/Chapters';
 import Hero from './components/Hero';
+import { Graduation, Portrait } from './components/Portraits';
 import Nav from './components/Nav';
 import Projects from './components/Projects';
 import SkillMap from './components/SkillMap';
@@ -19,10 +19,7 @@ function About() {
       <div className="wrap">
         <Title drift={-50} className="max-w-[15ch]">A security graduate who builds with AI</Title>
         <div className="mt-12 grid gap-10 md:mt-20 md:grid-cols-12 md:gap-14">
-          <motion.div className="self-start md:col-span-5" initial="hide" whileInView="show" viewport={{ once: true, amount: 0.15 }}>
-            <motion.img src={photo} alt="Abdirahman Abdillahi" width={720} height={900} className="aspect-[4/5] w-full rounded-2xl object-cover"
-              variants={{ hide: { clipPath: 'inset(100% 0% 0% 0% round 16px)' }, show: { clipPath: 'inset(0% 0% 0% 0% round 16px)' } }} transition={{ duration: 1.1, ease: [0.2, 0.8, 0.2, 1] }} />
-          </motion.div>
+          <Portrait />
           <div className="flex flex-col justify-between gap-10 md:col-span-7">
             <div>
               {profile.about.map((p, i) => <p key={p} className={i ? 'mt-6 max-w-[58ch] text-lg text-[#c0cde8]' : 'max-w-[34ch] text-2xl leading-snug font-medium md:text-[2.1rem]'}>{p}</p>)}
@@ -99,6 +96,7 @@ export default function App() {
         <Projects />
         <section id="experience" data-scene="experience" className="py-24 md:py-40">
           <div className="wrap"><Title drift={-50} className="max-w-[12ch]">Experience and education</Title><Timeline /></div>
+          <Graduation />
         </section>
         <Contact />
       </main>

@@ -11,7 +11,7 @@ npm run build    # type-check and build into /build
 ## Change the content
 
 Almost all text (projects, skills, dates, contact details) is in `src/data.ts`.
-The photo is `src/assets/abdirahman.webp`.
+The photos are `graduate.webp`, `cap-throw.webp` and `cap.webp` in `src/assets` (cutouts with a transparent background).
 
 ## Deploy on Vercel
 

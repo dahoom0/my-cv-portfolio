@@ -79,3 +79,12 @@
 .dots { background-image: radial-gradient(#4a3c86 1px, transparent 1.4px); background-size: 26px 26px; }
 .shimmer { background: linear-gradient(100deg, #0a1a3d 35%, #17367a 50%, #0a1a3d 65%) 0 0 / 220% 100%; animation: shimmer 1.3s linear infinite; }
 @keyframes shimmer { from { background-position: 160% 0; } to { background-position: -60% 0; } }
+
+/* Photo scenes: electric blue panel, orbit lines and a soft edge light that ties the cutouts to the 3D world */
+.blue-panel { background: radial-gradient(circle at 62% 26%, #4f93ff, #2b6bff 34%, #1540b8 78%, #0f2f8c); }
+.rim { filter: drop-shadow(0 0 1px #9fd0ff) drop-shadow(0 0 14px rgb(127 190 255 / .45)); }
+.orbit { animation: orbit linear infinite; }
+@keyframes orbit { to { transform: rotate(360deg); } }
+/* Keep the glow from spilling under the panel; on phones the gown fades into the text below it */
+.cut-base { clip-path: inset(-400px -400px 0 -400px); }
+@media (max-width: 767px) { .cut-base > img:first-child { mask-image: linear-gradient(#000 80%, transparent); } }
