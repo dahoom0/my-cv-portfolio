@@ -14,10 +14,11 @@
 }
 
 @layer base {
-  html { scroll-behavior: smooth; scroll-padding-top: 88px; background: #000; color-scheme: dark; }
+  html { scroll-behavior: smooth; scroll-padding-top: 88px; background: #020409; color-scheme: dark; overflow-x: clip; }
+  main { overflow-x: clip; }
   body { @apply font-sans text-ink antialiased; overflow-x: clip; font-size: 17px; line-height: 1.6; }
   h1, h2, h3 { font-stretch: 122%; font-weight: 650; line-height: 1.06; letter-spacing: -0.02em; text-wrap: balance; }
-  h2 { font-size: clamp(2rem, 4.6vw, 3.5rem); }
+  h2 { font-size: clamp(2.35rem, 6vw, 5.25rem); line-height: 1.0; letter-spacing: -0.03em; }
   button { cursor: pointer; }
   :focus-visible { outline: 2px solid var(--color-cyan); outline-offset: 3px; }
   ::selection { background: var(--color-blue); color: #fff; }
@@ -25,13 +26,13 @@
 
 @layer components {
   .wrap { @apply mx-auto w-full max-w-[1240px] px-5 md:px-8; }
-  .btn { @apply inline-flex min-h-12 items-center gap-2.5 rounded-lg px-5 font-semibold transition-colors duration-200; }
+  .btn { @apply inline-flex min-h-13 cursor-pointer items-center gap-2.5 rounded-lg px-5 font-semibold transition-colors duration-200; }
   .btn-main { @apply bg-blue text-white hover:bg-[#1c55e0]; }
   .btn-line { @apply border border-[#34476f] text-ink hover:border-cyan hover:text-cyan; }
 }
 
 /* Faint moving grid, lit around the pointer */
-.grid-bg { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+.grid-bg { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
 .grid-bg::before {
   content: ''; position: absolute; inset: -64px;
   background-image: linear-gradient(#2b6bff 1px, transparent 1px), linear-gradient(90deg, #2b6bff 1px, transparent 1px);
@@ -64,3 +65,17 @@
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* Light panels and shades that keep text readable over the 3D world */
+.shade-l { background: linear-gradient(90deg, rgb(2 4 9 / .86), rgb(2 4 9 / .5) 38%, transparent 62%); }
+.shade-r { background: linear-gradient(270deg, rgb(2 4 9 / .86), rgb(2 4 9 / .5) 38%, transparent 62%); }
+.shade-b { background: linear-gradient(0deg, rgb(2 4 9 / .94) 34%, rgb(2 4 9 / .6) 52%, transparent 68%); }
+
+/* A packet of data moving along a wire */
+.wire { position: relative; background: #2a2350; overflow: hidden; }
+.wire::after { content: ''; position: absolute; inset: 0; background: linear-gradient(var(--dir, 90deg), transparent, #a68cff, #fff, transparent); transform: translate(var(--fx, -100%), var(--fy, 0)); }
+.wire.run::after { animation: wire .85s ease-in-out both; }
+@keyframes wire { to { transform: translate(var(--tx, 100%), var(--ty, 0)); } }
+.dots { background-image: radial-gradient(#4a3c86 1px, transparent 1.4px); background-size: 26px 26px; }
+.shimmer { background: linear-gradient(100deg, #dbe5f7 35%, #f3f7ff 50%, #dbe5f7 65%) 0 0 / 220% 100%; animation: shimmer 1.3s linear infinite; }
+@keyframes shimmer { from { background-position: 160% 0; } to { background-position: -60% 0; } }

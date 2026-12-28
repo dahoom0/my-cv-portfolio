@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import { Menu, X } from 'lucide-react';
 
 const links = [
-  ['about', 'About'], ['projects', 'Projects'], ['skills', 'Skills'], ['experience', 'Experience'], ['contact', 'Contact'],
+  ['about', 'About'], ['fields', 'Fields'], ['skills', 'Skills'], ['projects', 'Projects'], ['experience', 'Experience'], ['contact', 'Contact'],
 ] as const;
 
 function Logo() {
@@ -27,7 +27,7 @@ export default function Nav() {
       (es) => es.forEach((e) => e.isIntersecting && setActive(e.target.id)),
       { rootMargin: '-45% 0px -50% 0px' },
     );
-    document.querySelectorAll('main > section[id]').forEach((s) => io.observe(s));
+    document.querySelectorAll('main > [id]').forEach((s) => io.observe(s));
     const key = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
     addEventListener('keydown', key);
     return () => { io.disconnect(); removeEventListener('keydown', key); };
@@ -35,7 +35,7 @@ export default function Nav() {
 
   return (
     <header className="fixed inset-x-0 top-3 z-50 px-3">
-      <nav aria-label="Main" className="mx-auto max-w-[1000px] rounded-2xl border border-line bg-[#03060ecc] px-4 backdrop-blur-lg">
+      <nav aria-label="Main" className="mx-auto max-w-[1000px] rounded-2xl border border-line bg-[#03060ed9] px-4 backdrop-blur-lg">
         <div className="flex h-14 items-center justify-between">
           <Logo />
           <ul className="hidden gap-1 md:flex">
@@ -59,7 +59,11 @@ export default function Nav() {
             <motion.ul id="menu" className="overflow-hidden md:hidden" initial={{ height: 0 }} animate={{ height: 'auto' }} exit={{ height: 0 }} transition={{ duration: 0.25 }}>
               {links.map(([id, label]) => (
                 <li key={id} className="border-t border-line">
-                  <a href={`#${id}`} onClick={() => setOpen(false)} className="flex min-h-13 items-center text-lg">{label}</a>
+                  <a href={`#${id}`} onClick={(e) => {
+                    // Close first, then travel: closing the menu would otherwise cancel the smooth scroll
+                    e.preventDefault(); setOpen(false);
+                    setTimeout(() => { document.getElementById(id)?.scrollIntoView(); history.replaceState(null, '', `#${id}`); }, 280);
+                  }} className="flex min-h-13 items-center text-lg">{label}</a>
                 </li>
               ))}
             </motion.ul>

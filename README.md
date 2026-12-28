@@ -19,6 +19,8 @@ Framework preset: **Vite**. Build command: `npm run build`. Output directory: `b
 
 ## Notes
 
-- The 3D orb loads after the page. Phones get fewer particles. Low-powered devices and visitors
-  who prefer reduced motion see a still image instead.
+- The 3D world (`src/components/scene.ts`) loads after the page and changes shape per section.
+  Phones get fewer particles and a lower frame rate when idle. Low-powered devices and visitors
+  who prefer reduced motion see still images instead.
 - The terminal and project demos are simulations that run in the browser.
+- To show code or demo buttons on a project, add `repo` or `live` links to it in `src/data.ts`.

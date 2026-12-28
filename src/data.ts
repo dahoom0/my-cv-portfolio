@@ -27,6 +27,8 @@ export type Demo = 'scanner' | 'pipeline' | 'robot' | 'school';
 export type Project = {
   id: string; title: string; period: string; summary: string;
   points: string[]; tools: string[]; demo: Demo; demoNote: string;
+  // Add these when you have them. The buttons appear by themselves.
+  repo?: string; live?: string;
 };
 
 export const projects: Project[] = [
@@ -41,7 +43,7 @@ export const projects: Project[] = [
     ],
     tools: ['Python', 'Boto3', 'Compute_V1', 'Azure Identity'],
     demo: 'scanner',
-    demoNote: 'Demo with sample settings. Flip a switch and watch the finding change.',
+    demoNote: 'Interactive illustration with sample settings. It doesn’t connect to any cloud account.',
   },
   {
     id: 'crypto',
@@ -54,7 +56,7 @@ export const projects: Project[] = [
     ],
     tools: ['n8n', 'Gemini AI'],
     demo: 'pipeline',
-    demoNote: 'Diagram of the flow, not live market data.',
+    demoNote: 'Interactive illustration of the flow. It doesn’t use live market data.',
   },
   {
     id: 'bmc',
@@ -67,7 +69,7 @@ export const projects: Project[] = [
     ],
     tools: ['React', 'Django REST Framework'],
     demo: 'school',
-    demoNote: 'Diagram of lazy loading: each part arrives only when it is needed.',
+    demoNote: 'Interactive illustration of the lazy loading technique. It isn’t a screenshot of the system.',
   },
   {
     id: 'iot',
@@ -80,9 +82,31 @@ export const projects: Project[] = [
     ],
     tools: ['IoT', 'Real-time sensors'],
     demo: 'robot',
-    demoNote: 'Browser simulation. Move your pointer or finger to put an obstacle in its path.',
+    demoNote: 'Browser simulation of the idea, not footage of the device.',
   },
 ];
+
+// The three chapters of the scroll story, and the three buttons on the first screen
+export const chapters = [
+  {
+    id: 'ai', name: 'AI', title: 'Systems that reason, then act', side: 'left', action: 'Send a signal', project: ['crypto', 'See the AI pipeline'],
+    short: 'Agents, automation and retrieval',
+    text: 'I work with agentic AI: AI-powered automation, intelligent agent development, and the tools that let a model look things up and take action.',
+    tools: ['Python', 'LangGraph', 'LangChain', 'smolagents', 'RAG', 'MCP', 'n8n', 'Ollama'],
+  },
+  {
+    id: 'security', name: 'Cybersecurity', title: 'Find the weakness first', side: 'right', action: 'Run a scan', project: ['experience', 'See my security experience'],
+    short: 'Penetration testing and endpoint security',
+    text: 'eJPTv2 certified, with hands-on penetration testing and vulnerability assessment, and an internship in endpoint security operations at Carrier.',
+    tools: ['Burp Suite', 'Metasploit', 'Nmap', 'Wireshark', 'Nessus', 'OWASP Top 10'],
+  },
+  {
+    id: 'cloud', name: 'Cloud & DevOps', title: 'Infrastructure with the doors locked', side: 'left', action: 'Power up the nodes', project: ['scanner', 'See the cloud scanner'],
+    short: 'AWS, Google Cloud and Docker',
+    text: 'I work in AWS and Google Cloud, and I built a scanner that checks AWS, Azure and Google Cloud for the settings that leave them exposed.',
+    tools: ['AWS EC2', 'AWS S3', 'AWS Lambda', 'Google Cloud', 'Docker'],
+  },
+] as const;
 
 export type Field = 'security' | 'ai' | 'cloud' | 'web';
 export const fields: Record<Field, { label: string; color: string; x: number; y: number }> = {
