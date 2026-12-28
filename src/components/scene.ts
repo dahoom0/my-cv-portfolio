@@ -185,15 +185,15 @@ const TINT: Record<Shape, string> = { orb: '#3f7bff', ai: '#a27fff', security: '
 
 type Pose = { x: number; y: number; scale: number; tilt: number; light: number };
 const POSES: Record<Place, { shape: Shape; wide: Pose; tall: Pose }> = {
-  hero: { shape: 'orb', wide: { x: 1.2, y: 0.04, scale: 1.14, tilt: 0.1, light: 1 }, tall: { x: 0.12, y: 0.72, scale: 0.7, tilt: 0.1, light: 1 } },
-  about: { shape: 'field', wide: { x: 0, y: 0, scale: 1, tilt: 0, light: 0.42 }, tall: { x: 0, y: 0, scale: 1, tilt: 0, light: 0.3 } },
-  ai: { shape: 'ai', wide: { x: 1.5, y: 0, scale: 0.92, tilt: 0.18, light: 1 }, tall: { x: 0, y: 0.78, scale: 0.46, tilt: 0.18, light: 1 } },
-  security: { shape: 'security', wide: { x: -1.5, y: 0, scale: 0.88, tilt: 0, light: 1 }, tall: { x: 0, y: 0.82, scale: 0.5, tilt: 0, light: 1 } },
-  cloud: { shape: 'cloud', wide: { x: 1.62, y: 0.1, scale: 0.86, tilt: 0.42, light: 1 }, tall: { x: 0, y: 0.78, scale: 0.42, tilt: 0.42, light: 1 } },
+  hero: { shape: 'orb', wide: { x: 1.2, y: 0.04, scale: 1.14, tilt: 0.1, light: 1 }, tall: { x: 0.08, y: 0.74, scale: 0.72, tilt: 0.1, light: 1 } },
+  about: { shape: 'field', wide: { x: 0, y: 0, scale: 1, tilt: 0, light: 0.42 }, tall: { x: 0, y: 0, scale: 1, tilt: 0, light: 0.5 } },
+  ai: { shape: 'ai', wide: { x: 1.5, y: 0, scale: 0.92, tilt: 0.18, light: 1 }, tall: { x: 0, y: 0.68, scale: 0.53, tilt: 0.18, light: 1.15 } },
+  security: { shape: 'security', wide: { x: -1.5, y: 0, scale: 0.88, tilt: 0, light: 1 }, tall: { x: 0, y: 0.7, scale: 0.6, tilt: 0, light: 1.15 } },
+  cloud: { shape: 'cloud', wide: { x: 1.62, y: 0.1, scale: 0.86, tilt: 0.42, light: 1 }, tall: { x: 0, y: 0.66, scale: 0.5, tilt: 0.42, light: 1.2 } },
   skills: { shape: 'field', wide: { x: 0, y: 0, scale: 1, tilt: 0, light: 0.22 }, tall: { x: 0, y: 0, scale: 1, tilt: 0, light: 0.2 } },
   projects: { shape: 'field', wide: { x: 0, y: 0, scale: 1.1, tilt: 0, light: 0.4 }, tall: { x: 0, y: 0, scale: 1, tilt: 0, light: 0.25 } },
-  experience: { shape: 'tower', wide: { x: 2.3, y: 0, scale: 0.95, tilt: 0, light: 0.8 }, tall: { x: 0.62, y: 0, scale: 0.62, tilt: 0, light: 0.24 } },
-  contact: { shape: 'portal', wide: { x: 0, y: 0.26, scale: 0.92, tilt: 0, light: 0.95 }, tall: { x: 0, y: 0.45, scale: 0.6, tilt: 0, light: 0.6 } },
+  experience: { shape: 'tower', wide: { x: 2.3, y: 0, scale: 0.95, tilt: 0, light: 0.8 }, tall: { x: 0.86, y: 0, scale: 0.6, tilt: 0, light: 0.3 } },
+  contact: { shape: 'portal', wide: { x: 0, y: 0.26, scale: 0.92, tilt: 0, light: 0.95 }, tall: { x: 0, y: 0.62, scale: 0.54, tilt: 0, light: 0.95 } },
 };
 
 const COMMON = /* glsl */ `
@@ -219,7 +219,7 @@ export function createScene(canvas: HTMLCanvasElement, phone: boolean) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: phone ? 'low-power' : 'high-performance' });
   renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
   renderer.autoClear = false;
-  let ratio = Math.min(devicePixelRatio, phone ? 1.25 : 1.35);
+  let ratio = Math.min(devicePixelRatio, phone ? 2 : 1.35);
   const scene = new THREE.Scene(), group = new THREE.Group();
   const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 40);
   scene.add(group);
@@ -227,7 +227,7 @@ export function createScene(canvas: HTMLCanvasElement, phone: boolean) {
   const u = {
     uTime: { value: 0 }, uBurst: { value: -1 }, uPush: { value: 0 }, uAspect: { value: 1 }, uMouse: { value: new THREE.Vector2(9, 9) },
     uW: { value: new Array(7).fill(0) as number[] }, uTint: { value: SHAPES.map((k) => new THREE.Color(TINT[k])) },
-    uPx: { value: 1 }, uLight: { value: 0 }, uFar: { value: 6 },
+    uPx: { value: 1 }, uDot: { value: phone ? 0.74 : 1 }, uLight: { value: 0 }, uFar: { value: 6 },
   };
   const additive = { transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending } as const;
   const set = (g: THREE.BufferGeometry, name: string, d: Float32Array | number[], n: number) => g.setAttribute(name, new THREE.Float32BufferAttribute(d, n));
@@ -271,7 +271,7 @@ export function createScene(canvas: HTMLCanvasElement, phone: boolean) {
   let even = false;
 
   /* 2. Stars at several depths, for parallax */
-  const starGeo = new THREE.BufferGeometry(), starN = phone ? 400 : 900, sp: number[] = [], ss: number[] = [];
+  const starGeo = new THREE.BufferGeometry(), starN = phone ? 600 : 900, sp: number[] = [], ss: number[] = [];
   for (let i = 0; i < starN; i++) { sp.push(span(11), span(8), -1 - rnd() * 12); ss.push(rnd()); }
   set(starGeo, 'position', sp, 3); set(starGeo, 'aSeed', ss, 1);
   const stars = new THREE.Points(starGeo, new THREE.ShaderMaterial({
@@ -284,8 +284,8 @@ export function createScene(canvas: HTMLCanvasElement, phone: boolean) {
   scene.add(stars);
 
   /* 3. The particles that take every shape */
-  const forms = [orb(phone ? 800 : 1700), ai(), security(), cloud(), field(), tower(), portal()];
-  const N = phone ? 4500 : 12000;
+  const forms = [orb(phone ? 1100 : 1700), ai(), security(), cloud(), field(), tower(), portal()];
+  const N = phone ? 8500 : 12000;
   const pg = new THREE.BufferGeometry();
   forms.forEach((f, k) => {
     const d = new Float32Array(N * 3);
@@ -299,7 +299,7 @@ export function createScene(canvas: HTMLCanvasElement, phone: boolean) {
   const dots = new THREE.Points(pg, new THREE.ShaderMaterial({
     uniforms: u, ...additive,
     vertexShader: COMMON + /* glsl */ `
-      attribute vec3 aP1, aP2, aP3, aP4, aP5, aP6, aSeed; uniform float uPx, uLight, uFar; varying vec3 vCol; varying float vA;
+      attribute vec3 aP1, aP2, aP3, aP4, aP5, aP6, aSeed; uniform float uPx, uLight, uFar, uDot; varying vec3 vCol; varying float vA;
       void main() {
         // each particle leaves and arrives at its own pace
         float e = mix(.55, 2.6, aSeed.x), w[7], sum = 0.;
@@ -320,8 +320,8 @@ export function createScene(canvas: HTMLCanvasElement, phone: boolean) {
         t = mix(t, vec3(1.,.36,.46), threat * min(1., g * 1.4));
         vec4 mv = place(modelViewMatrix * vec4(p, 1.));
         float z = -mv.z, blur = abs(z - uFar) * .5;                     // depth of field
-        float size = aSeed.y * (1. + blur * 1.5) * (1. + g * .55);
-        gl_PointSize = min(uPx * (size * 2.1 + 1.1) * 6. / z, 60. * uPx);
+        float size = aSeed.y * (1. + blur * 1.5) * (1. + min(g, 1.4) * .5 * uDot);
+        gl_PointSize = min(uPx * uDot * (size * 2.1 + 1.1) * 6. / z, 60. * uPx);
         vA = uLight * (.5 + .22 * sin(uTime * 1.5 + aSeed.x * 50.) + g * .9) / (1. + blur * blur * 3.2) * smoothstep(.4, 1.6, z) * mix(1., .42, smoothstep(uFar - .3, uFar + 1.7, z));
         vCol = mix(t, vec3(1.), clamp(step(2.3, aSeed.y) * .45 + g * .22, 0., .8));
         gl_Position = projectionMatrix * mv;
@@ -340,7 +340,7 @@ export function createScene(canvas: HTMLCanvasElement, phone: boolean) {
       set(g, 'position', pos, 3); set(g, 'aT', t, 2);
       const a = { value: 0 };
       const obj = new THREE.LineSegments(g, new THREE.ShaderMaterial({
-        uniforms: { ...u, uA: a, uCol: { value: new THREE.Color(TINT[SHAPES[k]]) }, uOrb: { value: k ? 0 : 1 }, uBase: { value: k === 0 ? 0.5 : k === 3 ? 0.6 : 0.34 } }, ...additive,
+        uniforms: { ...u, uA: a, uCol: { value: new THREE.Color(TINT[SHAPES[k]]) }, uOrb: { value: k ? 0 : 1 }, uBase: { value: (k === 0 ? 0.5 : k === 3 ? 0.6 : 0.34) * (phone ? 1.7 : 1) } }, ...additive,
         vertexShader: COMMON + `attribute vec2 aT; uniform float uFar, uA, uLight, uOrb; uniform vec3 uCol; varying vec2 vT; varying vec3 vC; varying float vG;
           void main(){ vec4 mv = place(modelViewMatrix * vec4(position, 1.)); vG = glow(position); vT = aT; vec3 d = normalize(position);
           vC = mix(uCol, d.y < -.25 ? vec3(.16,.85,1.) : (d.x < .1 ? vec3(.2,.47,1.) : vec3(.64,.48,1.)), uOrb * .85) * uA * uLight * mix(1., .16, smoothstep(uFar - .8, uFar + 1.2, -mv.z));
@@ -352,7 +352,7 @@ export function createScene(canvas: HTMLCanvasElement, phone: boolean) {
       obj.frustumCulled = false; group.add(obj); layers.push({ obj, k, a });
     }
     if (f.curves.length) {
-      const per = phone ? 7 : 22, g = new THREE.BufferGeometry(), a0: number[] = [], a1: number[] = [], a2: number[] = [], t: number[] = [];
+      const per = phone ? 14 : 22, g = new THREE.BufferGeometry(), a0: number[] = [], a1: number[] = [], a2: number[] = [], t: number[] = [];
       f.curves.forEach(([a, m, b]) => {
         const start = rnd(), speed = 0.09 + rnd() * 0.12;
         for (let i = 0; i < per; i++) { a0.push(a.x, a.y, a.z); a1.push(m.x, m.y, m.z); a2.push(b.x, b.y, b.z); t.push(start - i * 0.011, speed, 1 - i / per); }
@@ -409,8 +409,8 @@ export function createScene(canvas: HTMLCanvasElement, phone: boolean) {
     const to = POSES[place][camera.aspect > 0.95 ? 'wide' : 'tall'], p = 1 - Math.exp(-dt * 4.2);
     // On narrower wide screens, keep the shape from leaving the edge
     const fit = camera.aspect > 0.95 ? Math.min(1, camera.aspect / 1.55) : 1;
-    const aside = place === 'hero' && preview && camera.aspect > 0.95; // keep the previews clear of the hero text
-    const goal = { ...to, x: (aside ? 1.62 : to.x) * fit, scale: (aside ? 0.92 : to.scale) * (POSES[place].shape === 'field' ? 1 : 0.4 + 0.6 * fit) };
+    const calm = place === 'hero' && preview, aside = calm && camera.aspect > 0.95; // keep the previews clear of the hero text
+    const goal = { ...to, x: (aside ? 1.62 : calm ? 0 : to.x) * fit, y: calm && !aside ? 0.88 : to.y, scale: (aside ? 0.92 : calm ? 0.49 : to.scale) * (POSES[place].shape === 'field' ? 1 : 0.4 + 0.6 * fit) };
     (Object.keys(pose) as (keyof Pose)[]).forEach((key) => { pose[key] += (goal[key] - pose[key]) * p; });
   };
   const render = (dt: number) => {
@@ -419,7 +419,7 @@ export function createScene(canvas: HTMLCanvasElement, phone: boolean) {
     if (burst >= 0) { burst += dt / 1.1; if (burst > 1) burst = -1; }
     u.uTime.value = time; u.uBurst.value = burst;
     const e = 1 - Math.pow(1 - intro, 3), m = 1 - Math.exp(-dt * 4);
-    look.x += (aim.x - look.x) * m; look.y += (aim.y - look.y) * m;
+    look.x += ((aim.x || (phone ? Math.sin(time * 0.5) * 0.55 : 0)) - look.x) * m; look.y += ((aim.y || (phone ? Math.cos(time * 0.37) * 0.3 : 0)) - look.y) * m;
     u.uMouse.value.set(look.x, look.y); u.uPush.value += (pushing - u.uPush.value) * m;
     u.uLight.value = pose.light * e;
     // camera: dolly in at the start, then lean with the pointer

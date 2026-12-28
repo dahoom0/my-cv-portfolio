@@ -20,9 +20,9 @@ export default function Chapters() {
           <section key={c.id} id={c.id} data-scene={c.id} aria-label={c.name} className="relative lg:min-h-[165vh]">
             <div className={`pointer-events-none absolute inset-0 hidden lg:block ${right ? 'shade-r' : 'shade-l'}`} />
             <div className="top-0 flex min-h-svh flex-col justify-end overflow-hidden lg:sticky lg:h-svh lg:justify-center">
-              {!live && <img src={stills[c.id]} alt="" loading="lazy" className={`absolute top-16 left-1/2 h-[42svh] -translate-x-1/2 object-contain mix-blend-screen lg:top-1/2 lg:h-[78svh] lg:translate-x-0 lg:-translate-y-1/2 ${right ? 'lg:left-[4vw]' : 'lg:right-[4vw] lg:left-auto'}`} />}
-              <div className="shade-b absolute inset-0 lg:hidden" />
-              <div className="wrap relative pt-[46svh] pb-14 lg:py-0">
+              {!live && <img src={stills[c.id]} alt="" loading="lazy" className={`absolute top-14 left-1/2 h-[50svh] -translate-x-1/2 object-contain mix-blend-screen lg:top-1/2 lg:h-[78svh] lg:translate-x-0 lg:-translate-y-1/2 ${right ? 'lg:left-[4vw]' : 'lg:right-[4vw] lg:left-auto'}`} />}
+              <div className="absolute inset-x-0 top-[44svh] bottom-0 bg-gradient-to-b from-transparent via-[#020409e6] via-[22%] to-[#020409e6] lg:hidden" />
+              <div className="wrap relative pt-[60svh] pb-16 lg:py-0">
                 <div className={`lg:w-[49%] ${right ? 'lg:ml-auto' : ''}`}>
                   <p className="text-lg font-semibold md:text-xl" style={{ color: accent[c.id] }}>{c.name}</p>
                   <Title className="mt-3 text-[clamp(2.35rem,5.2vw,4.8rem)]" drift={right ? 46 : -46}>{c.title}</Title>

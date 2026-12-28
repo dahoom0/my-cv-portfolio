@@ -69,7 +69,7 @@
 /* Light panels and shades that keep text readable over the 3D world */
 .shade-l { background: linear-gradient(90deg, rgb(2 4 9 / .86), rgb(2 4 9 / .5) 38%, transparent 62%); }
 .shade-r { background: linear-gradient(270deg, rgb(2 4 9 / .86), rgb(2 4 9 / .5) 38%, transparent 62%); }
-.shade-b { background: linear-gradient(0deg, rgb(2 4 9 / .94) 34%, rgb(2 4 9 / .6) 52%, transparent 68%); }
+.shade-b { background: linear-gradient(0deg, rgb(2 4 9 / .92) 30%, rgb(2 4 9 / .5) 47%, transparent 60%); }
 
 /* A packet of data moving along a wire */
 .wire { position: relative; background: #2a2350; overflow: hidden; }

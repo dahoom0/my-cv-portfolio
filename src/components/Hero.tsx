@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { motion, useScroll, useTransform } from 'motion/react';
 import poster from '../assets/orb.webp';
 import { chapters, profile } from '../data';
@@ -15,9 +15,25 @@ export default function Hero() {
   const [over, setOver] = useState<string | null>(null);
   const { scrollY } = useScroll();
   const y = useTransform(scrollY, [0, 800], [0, -110]), fade = useTransform(scrollY, [250, 700], [1, 0]);
-  const active = chapters.find((c) => c.id === (over ?? picked));
+  const [auto, setAuto] = useState<string | null>(null);
+  const active = chapters.find((c) => c.id === (over ?? picked ?? auto));
 
   const show = (id: string | null) => world.preview(id as Shape | null);
+
+  // Touch screens can't hover, so the shapes take turns until someone taps one
+  const [touched, setTouched] = useState(false);
+  useEffect(() => {
+    if (!live || !ready || touched || matchMedia('(hover: hover)').matches) return;
+    const order = [null, ...chapters.map((c) => c.id)];
+    let i = 0, pulse = 0;
+    const id = setInterval(() => {
+      if (scrollY.get() > innerHeight * 0.6 || document.hidden) return;
+      i = (i + 1) % order.length;
+      setAuto(order[i]); show(order[i]);
+      if (order[i]) pulse = window.setTimeout(world.burst, 800);
+    }, 3800);
+    return () => { clearInterval(id); clearTimeout(pulse); setAuto(null); };
+  }, [live, ready, touched, scrollY]);
   const rise = (delay: number) => ({ initial: { opacity: 0, y: 24 }, animate: ready ? { opacity: 1, y: 0 } : {}, transition: prefersReduced() ? { duration: 0 } : { duration: 0.55, delay } });
 
   return (
@@ -52,7 +68,7 @@ export default function Hero() {
             const on = active?.id === c.id;
             return (
               <button key={c.id} aria-pressed={picked === c.id}
-                onClick={() => { const next = picked === c.id ? null : c.id; setPicked(next); show(next); if (next) setTimeout(world.burst, 550); }}
+                onClick={() => { setTouched(true); const next = picked === c.id ? null : c.id; setPicked(next); show(next); if (next) setTimeout(world.burst, 550); }}
                 onPointerEnter={(e) => { if (e.pointerType === 'mouse') { setOver(c.id); show(c.id); } }}
                 onPointerLeave={() => { setOver(null); show(picked); }}
                 className="group relative min-h-16 pt-4 pr-2 text-left md:pr-6">

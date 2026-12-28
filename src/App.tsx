@@ -1,4 +1,4 @@
-import { Fragment } from 'react';
+import { Fragment, useEffect } from 'react';
 import { MotionConfig, motion, useScroll } from 'motion/react';
 import { Github, Linkedin, MapPin, MessageCircle, Phone } from 'lucide-react';
 import { facts, profile } from './data';
@@ -79,6 +79,8 @@ function Contact() {
 
 export default function App() {
   const { scrollYProgress } = useScroll();
+  // The page is drawn after it loads, so a shared link such as /#projects has to jump there itself
+  useEffect(() => { if (location.hash.length > 1) document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: 'instant' }); }, []);
   return (
     <MotionConfig reducedMotion="user">
       <a href="#about" className="btn btn-main fixed top-3 left-3 z-[60] -translate-y-24 focus:translate-y-0">Skip to content</a>

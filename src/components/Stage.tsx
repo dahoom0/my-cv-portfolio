@@ -4,8 +4,10 @@ import { useLive, world } from '../world';
 import type { Place } from './scene';
 
 function canRun3D() {
-  const nav = navigator as Navigator & { deviceMemory?: number; connection?: { saveData?: boolean } };
-  return !prefersReduced() && !nav.connection?.saveData && (nav.deviceMemory ?? 8) > 2 && (nav.hardwareConcurrency ?? 8) > 2;
+  // Core counts aren't used: phones often report a low number even when they are fast.
+  // Devices that turn out to be slow lower their own quality while running (see watch in scene.ts).
+  const nav = navigator as Navigator & { deviceMemory?: number };
+  return !prefersReduced() && (nav.deviceMemory ?? 8) > 1;
 }
 function endLoader() {
   const el = document.getElementById('loader');
@@ -24,7 +26,7 @@ export default function Stage() {
     const el = canvas.current!;
     const giveUp = setTimeout(endLoader, 900); // the page never waits long for 3D; it fades in when ready
     if (!canRun3D()) { clearTimeout(giveUp); endLoader(); return () => clearTimeout(giveUp); }
-    let gone = false, raf = 0, last = 0, lastMove = performance.now(), stop = () => {};
+    let gone = false, raf = 0, play = 0, lift = 0, last = 0, lastMove = performance.now(), stop = () => {};
 
     import('./scene').then(({ createScene }) => {
       if (gone) return;
@@ -33,7 +35,14 @@ export default function Stage() {
       if (import.meta.env.MODE === 'test') console.info('scene built in', Math.round(performance.now() - t0));
       world.attach(w); clearTimeout(giveUp); endLoader();
 
-      const io = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && w.go((e.target as HTMLElement).dataset.scene as Place)), { rootMargin: '-48% 0px -48% 0px' });
+      const io = new IntersectionObserver((es) => es.forEach((e) => {
+        if (!e.isIntersecting) return;
+        const place = (e.target as HTMLElement).dataset.scene as Place;
+        w.go(place);
+        // No hover on touch screens, so each chapter plays its effect by itself
+        clearTimeout(play);
+        if (phone && (place === 'ai' || place === 'security' || place === 'cloud')) play = window.setTimeout(() => w.burst(), 750);
+      }), { rootMargin: '-48% 0px -48% 0px' });
       document.querySelectorAll('[data-scene]').forEach((s) => io.observe(s));
       // Solid sections hide the 3D world completely, so it rests while they fill the screen
       const covers = [...document.querySelectorAll('[data-cover]')];
@@ -47,6 +56,13 @@ export default function Stage() {
         if (e.pointerType === 'mouse') w.pointer((e.clientX / innerWidth) * 2 - 1, 1 - (e.clientY / innerHeight) * 2, true);
       };
       const leave = () => w.pointer(0, 0, false);
+      // A touch pushes the particles away and turns the shape toward the finger
+      const touch = (e: PointerEvent) => {
+        if (e.pointerType === 'mouse') return;
+        lastMove = performance.now(); clearTimeout(lift);
+        w.pointer((e.clientX / innerWidth) * 2 - 1, 1 - (e.clientY / innerHeight) * 2, true);
+        lift = window.setTimeout(leave, 900);
+      };
       const size = new ResizeObserver(() => w.resize());
       const lost = (e: Event) => { e.preventDefault(); stop(); world.attach(null); };
       const tick = (now: number) => {
@@ -54,7 +70,7 @@ export default function Stage() {
         if (hidden) { last = now; return; }
         const ms = now - last, idle = now - lastMove;
         // Save battery: phones drop to 30 frames a second when nothing changes, then 15
-        const gap = w.busy() || idle < 900 ? 0 : phone ? (idle > 15000 ? 64 : 31) : idle > 30000 ? 31 : 0;
+        const gap = w.busy() || idle < 12000 ? 0 : phone ? (idle > 40000 ? 48 : 31) : idle > 30000 ? 31 : 0;
         if (ms < gap) return;
         last = now;
         if (ms < 200 && !gap) w.watch(ms);
@@ -63,11 +79,13 @@ export default function Stage() {
       const wake = () => { cancelAnimationFrame(raf); if (!document.hidden) { last = performance.now(); raf = requestAnimationFrame(tick); } };
       scroll(); size.observe(el); el.addEventListener('webglcontextlost', lost);
       addEventListener('scroll', scroll, { passive: true }); addEventListener('pointermove', move, { passive: true });
+      addEventListener('pointerdown', touch, { passive: true }); addEventListener('pointermove', touch, { passive: true });
       document.documentElement.addEventListener('pointerleave', leave); document.addEventListener('visibilitychange', wake);
       if (import.meta.env.MODE === 'test') Object.assign(window, { __w: w }); else wake();
       stop = () => {
         cancelAnimationFrame(raf); io.disconnect(); size.disconnect(); el.removeEventListener('webglcontextlost', lost);
-        removeEventListener('scroll', scroll); removeEventListener('pointermove', move);
+        removeEventListener('scroll', scroll); removeEventListener('pointermove', move); removeEventListener('pointerdown', touch); removeEventListener('pointermove', touch);
+        clearTimeout(play); clearTimeout(lift);
         document.documentElement.removeEventListener('pointerleave', leave); document.removeEventListener('visibilitychange', wake);
       };
     }).catch(() => { clearTimeout(giveUp); endLoader(); }); // no WebGL: the still pictures stay
