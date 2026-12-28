@@ -30,7 +30,7 @@ export function Title({ children, className = '', drift = 0 }: { children: strin
         <span key={i}>
           <span className="-mb-[.16em] inline-block overflow-hidden pb-[.16em] align-top">
             <motion.span className="inline-block" initial={{ y: '112%' }} whileInView={{ y: 0 }} viewport={{ once: true }}
-              transition={{ duration: 0.75, delay: i * 0.055, ease: [0.2, 0.8, 0.2, 1] }}>{w}</motion.span>
+              transition={{ duration: 0.55, delay: i * 0.035, ease: [0.2, 0.8, 0.2, 1] }}>{w}</motion.span>
           </span>{' '}
         </span>
       ))}
@@ -40,7 +40,7 @@ export function Title({ children, className = '', drift = 0 }: { children: strin
 
 /** Desktop only: a light ring that trails the pointer and opens over anything clickable. */
 export function Cursor() {
-  const x = useSpring(useMotionValue(-100), { stiffness: 420, damping: 34 }), y = useSpring(useMotionValue(-100), { stiffness: 420, damping: 34 });
+  const x = useSpring(useMotionValue(-100), { stiffness: 900, damping: 50 }), y = useSpring(useMotionValue(-100), { stiffness: 900, damping: 50 });
   const [on, setOn] = useState(false);
   const [over, setOver] = useState(false);
   useEffect(() => {

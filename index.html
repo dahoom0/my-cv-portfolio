@@ -11,9 +11,9 @@
     <meta name="theme-color" content="#000000" />
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
     <style>
-      #loader { position: fixed; inset: 0; z-index: 100; display: grid; place-content: center; gap: 18px; background: #000; color: #eef4ff; font: 600 17px system-ui, sans-serif; text-align: center; transition: opacity .6s, visibility .6s; }
+      #loader { position: fixed; inset: 0; z-index: 100; display: grid; place-content: center; gap: 18px; background: #000; color: #eef4ff; font: 600 17px system-ui, sans-serif; text-align: center; transition: opacity .3s, visibility .3s; }
       #loader i { display: block; width: min(240px, 60vw); height: 2px; background: #1a2745; overflow: hidden; }
-      #loader i::after { content: ''; display: block; height: 100%; background: linear-gradient(90deg, #2b6bff, #35e0ff); transform-origin: left; animation: fill 2.6s cubic-bezier(.1, .7, .3, 1) both; }
+      #loader i::after { content: ''; display: block; height: 100%; background: linear-gradient(90deg, #2b6bff, #35e0ff); transform-origin: left; animation: fill .9s cubic-bezier(.1, .7, .3, 1) both; }
       #loader.done { opacity: 0; visibility: hidden; }
       @keyframes fill { from { transform: scaleX(0); } }
       @media (prefers-reduced-motion: reduce) { #loader { display: none; } }

@@ -18,7 +18,7 @@ export default function Hero() {
   const active = chapters.find((c) => c.id === (over ?? picked));
 
   const show = (id: string | null) => world.preview(id as Shape | null);
-  const rise = (delay: number) => ({ initial: { opacity: 0, y: 24 }, animate: ready ? { opacity: 1, y: 0 } : {}, transition: prefersReduced() ? { duration: 0 } : { duration: 0.8, delay } });
+  const rise = (delay: number) => ({ initial: { opacity: 0, y: 24 }, animate: ready ? { opacity: 1, y: 0 } : {}, transition: prefersReduced() ? { duration: 0 } : { duration: 0.55, delay } });
 
   return (
     <section data-scene="hero" className="relative flex min-h-svh flex-col overflow-hidden">
@@ -31,12 +31,12 @@ export default function Hero() {
           {profile.name.split(' ').map((w, i) => (
             <span key={w} className="-mb-[.12em] block overflow-hidden pb-[.16em]" aria-hidden>
               {[...w].map((c, j) => (
-                <motion.span key={j} className="inline-block" initial={{ y: '115%' }} animate={ready ? { y: 0 } : {}} transition={{ duration: 0.95, delay: 0.25 + i * 0.12 + j * 0.028, ease: [0.16, 0.9, 0.2, 1] }}>{c}</motion.span>
+                <motion.span key={j} className="inline-block" initial={{ y: '115%' }} animate={ready ? { y: 0 } : {}} transition={{ duration: 0.7, delay: 0.05 + i * 0.07 + j * 0.016, ease: [0.16, 0.9, 0.2, 1] }}>{c}</motion.span>
               ))}
             </span>
           ))}
         </h1>
-        <motion.div {...rise(0.9)}>
+        <motion.div {...rise(0.35)}>
           <p className="mt-5 text-xl font-semibold text-sky md:text-[1.7rem]">{profile.role}</p>
           <p className="mt-3 max-w-[50ch] text-[#d3deF4] md:text-lg">{profile.intro}</p>
           <div className="mt-6 flex flex-wrap gap-3">
@@ -46,13 +46,13 @@ export default function Hero() {
         </motion.div>
       </motion.div>
 
-      <motion.div {...rise(1.25)} className="wrap relative pb-5 md:pb-8">
+      <motion.div {...rise(0.5)} className="wrap relative pb-5 md:pb-8">
         <div className="grid grid-cols-3 border-t border-[#2a3b63]" role="group" aria-label="Change what the 3D world shows">
           {chapters.map((c) => {
             const on = active?.id === c.id;
             return (
               <button key={c.id} aria-pressed={picked === c.id}
-                onClick={() => { const next = picked === c.id ? null : c.id; setPicked(next); show(next); if (next) setTimeout(world.burst, 900); }}
+                onClick={() => { const next = picked === c.id ? null : c.id; setPicked(next); show(next); if (next) setTimeout(world.burst, 550); }}
                 onPointerEnter={(e) => { if (e.pointerType === 'mouse') { setOver(c.id); show(c.id); } }}
                 onPointerLeave={() => { setOver(null); show(picked); }}
                 className="group relative min-h-16 pt-4 pr-2 text-left md:pr-6">

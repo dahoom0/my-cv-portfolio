@@ -31,28 +31,28 @@ export default function School() {
   return (
     <div className="grid gap-7 lg:grid-cols-[1fr_1.25fr] lg:gap-12">
       <div className="flex flex-col justify-center">
-        <div className="inline-grid grid-cols-2 self-start rounded-xl bg-[#c9d8f5] p-1" role="group" aria-label="Loading method">
+        <div className="inline-grid grid-cols-2 self-start rounded-xl bg-[#0f2656] p-1" role="group" aria-label="Loading method">
           {[true, false].map((l) => (
-            <button key={String(l)} aria-pressed={lazy === l} onClick={() => pickMode(l)} className={`min-h-11 rounded-lg px-4 text-[15px] font-semibold transition-colors ${lazy === l ? 'bg-[#0b2f8f] text-white' : 'text-[#12305f] hover:bg-white/60'}`}>{l ? 'Lazy loading' : 'All at once'}</button>
+            <button key={String(l)} aria-pressed={lazy === l} onClick={() => pickMode(l)} className={`min-h-11 rounded-lg px-4 text-[15px] font-semibold transition-colors ${lazy === l ? 'bg-blue text-white' : 'text-[#c0cde8] hover:text-white'}`}>{l ? 'Lazy loading' : 'All at once'}</button>
           ))}
         </div>
         <p aria-live="polite" className="mt-6 text-3xl font-semibold md:text-5xl" style={{ fontStretch: '120%', letterSpacing: '-.02em' }}>{n} of {PARTS} parts loaded</p>
-        <p className="mt-4 max-w-[44ch] text-[#2c4470]">
+        <p className="mt-4 max-w-[44ch] text-[#c0cde8]">
           {lazy ? 'Only what you can see gets loaded, so the first view appears right away. Scroll the small page to load the rest.' : n ? 'Everything arrived together, including parts you may never look at.' : 'Nothing shows until every part has arrived.'}
         </p>
       </div>
-      <div className="overflow-hidden rounded-2xl border border-[#b4c7ea] bg-white shadow-[0_40px_80px_-40px_#0b2f8f88]">
-        <div className="flex h-11 items-center gap-1.5 border-b border-[#d5e0f4] px-4" aria-hidden>{[0, 1, 2].map((i) => <span key={i} className="size-2.5 rounded-full bg-[#b4c7ea]" />)}</div>
+      <div className="overflow-hidden rounded-2xl border border-[#2b4f9a] bg-[#030a1c] shadow-[0_0_90px_-30px_#2b6bff]">
+        <div className="flex h-11 items-center gap-1.5 border-b border-[#1c3a78] px-4" aria-hidden>{[0, 1, 2].map((i) => <span key={i} className="size-2.5 rounded-full bg-[#3b62b5]" />)}</div>
         <div ref={view} tabIndex={0} role="region" aria-label="Sample page. Scroll to load more parts" className="h-80 overflow-y-auto overscroll-auto p-4 focus-visible:-outline-offset-4 md:h-96 md:p-6">
           <div className="grid grid-cols-6 gap-3 md:gap-4">
             {shapes.map((h, i) => {
               const on = loaded.has(i);
               return (
-                <div key={i} data-i={i} className={`${h} overflow-hidden rounded-xl transition-all duration-500 ${i % 3 === 0 ? 'col-span-6' : 'col-span-3'} ${on ? 'bg-[#e3ecfd]' : 'shimmer'}`}>
+                <div key={i} data-i={i} className={`${h} overflow-hidden rounded-xl transition-all duration-500 ${i % 3 === 0 ? 'col-span-6' : 'col-span-3'} ${on ? 'bg-[#0d2350]' : 'shimmer'}`}>
                   {on && (
                     <div className="flex h-full gap-3 p-3.5">
-                      <span className={`aspect-square h-full max-h-14 rounded-lg ${['bg-[#2b6bff]', 'bg-[#0b2f8f]', 'bg-[#20b8d8]'][i % 3]}`} />
-                      <span className="grid flex-1 content-start gap-2 pt-1"><span className="h-2.5 w-3/4 rounded bg-[#8eabde]" /><span className="h-2.5 rounded bg-[#bfd0f0]" /><span className="h-2.5 w-1/2 rounded bg-[#bfd0f0]" /></span>
+                      <span className={`aspect-square h-full max-h-14 rounded-lg ${['bg-[#2b6bff]', 'bg-[#a68cff]', 'bg-[#35e0ff]'][i % 3]}`} />
+                      <span className="grid flex-1 content-start gap-2 pt-1"><span className="h-2.5 w-3/4 rounded bg-[#8fb2ff]" /><span className="h-2.5 rounded bg-[#2f54a3]" /><span className="h-2.5 w-1/2 rounded bg-[#2f54a3]" /></span>
                     </div>
                   )}
                 </div>

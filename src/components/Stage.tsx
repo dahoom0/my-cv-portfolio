@@ -12,7 +12,7 @@ function endLoader() {
   world.markReady();
   if (!el) return;
   el.classList.add('done');
-  setTimeout(() => el.remove(), 700);
+  setTimeout(() => el.remove(), 400);
 }
 
 /** The fixed 3D world behind the page. Sections choose its shape with data-scene. */
@@ -22,7 +22,7 @@ export default function Stage() {
 
   useEffect(() => {
     const el = canvas.current!;
-    const giveUp = setTimeout(endLoader, 2800); // never keep a visitor waiting for 3D
+    const giveUp = setTimeout(endLoader, 900); // the page never waits long for 3D; it fades in when ready
     if (!canRun3D()) { clearTimeout(giveUp); endLoader(); return () => clearTimeout(giveUp); }
     let gone = false, raf = 0, last = 0, lastMove = performance.now(), stop = () => {};
 
@@ -35,7 +35,13 @@ export default function Stage() {
 
       const io = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && w.go((e.target as HTMLElement).dataset.scene as Place)), { rootMargin: '-48% 0px -48% 0px' });
       document.querySelectorAll('[data-scene]').forEach((s) => io.observe(s));
-      const scroll = () => { lastMove = performance.now(); w.scrollTo(scrollY / innerHeight); };
+      // Solid sections hide the 3D world completely, so it rests while they fill the screen
+      const covers = [...document.querySelectorAll('[data-cover]')];
+      let hidden = false;
+      const scroll = () => {
+        lastMove = performance.now(); w.scrollTo(scrollY / innerHeight);
+        hidden = covers.some((c) => { const r = c.getBoundingClientRect(); return r.top <= 0 && r.bottom >= innerHeight; });
+      };
       const move = (e: PointerEvent) => {
         lastMove = performance.now();
         if (e.pointerType === 'mouse') w.pointer((e.clientX / innerWidth) * 2 - 1, 1 - (e.clientY / innerHeight) * 2, true);
@@ -45,6 +51,7 @@ export default function Stage() {
       const lost = (e: Event) => { e.preventDefault(); stop(); world.attach(null); };
       const tick = (now: number) => {
         raf = requestAnimationFrame(tick);
+        if (hidden) { last = now; return; }
         const ms = now - last, idle = now - lastMove;
         // Save battery: phones drop to 30 frames a second when nothing changes, then 15
         const gap = w.busy() || idle < 900 ? 0 : phone ? (idle > 15000 ? 64 : 31) : idle > 30000 ? 31 : 0;

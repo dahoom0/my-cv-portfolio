@@ -8,7 +8,7 @@ export function useOnScreen<T extends Element>(margin = '0px') {
   const [on, setOn] = useState(false);
   useEffect(() => {
     if (!ref.current) return;
-    const io = new IntersectionObserver(([e]) => setOn(e.isIntersecting), { rootMargin: margin });
+    const io = new IntersectionObserver((es) => setOn(es[es.length - 1].isIntersecting), { rootMargin: margin });
     io.observe(ref.current);
     return () => io.disconnect();
   }, [margin]);

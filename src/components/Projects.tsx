@@ -35,9 +35,8 @@ function Tools({ list, tone }: { list: string[]; tone: string }) {
 }
 
 /** Expandable case study, plus code and demo links when data.ts has them. */
-function Study({ p, light, start = false }: { p: Project; light?: boolean; start?: boolean }) {
+function Study({ p, start = false }: { p: Project; start?: boolean }) {
   const [open, setOpen] = useState(start);
-  const soft = light ? 'text-[#2c4470]' : 'text-[#c0cde8]';
   return (
     <div className="mt-6">
       <div className="flex flex-wrap items-center gap-x-6 gap-y-1">
@@ -50,14 +49,14 @@ function Study({ p, light, start = false }: { p: Project; light?: boolean; start
       <AnimatePresence initial={false}>
         {open && (
           <motion.ul id={`more-${p.id}`} className="grid gap-x-10 overflow-hidden md:grid-cols-2" initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.4, ease: [0.2, 0.8, 0.2, 1] }}>
-            {p.points.map((t) => <li key={t} className={`max-w-[58ch] pt-4 ${soft}`}>{t}</li>)}
+            {p.points.map((t) => <li key={t} className="max-w-[58ch] pt-4 text-[#c0cde8]">{t}</li>)}
           </motion.ul>
         )}
       </AnimatePresence>
     </div>
   );
 }
-const Note = ({ p, light }: { p: Project; light?: boolean }) => <p className={`mt-4 text-sm ${light ? 'text-[#3d5683]' : 'text-soft'}`}>{p.demoNote}</p>;
+const Note = ({ p }: { p: Project }) => <p className="mt-4 text-sm text-soft">{p.demoNote}</p>;
 const big = 'text-[clamp(2rem,4.7vw,4.1rem)]';
 
 export default function Projects() {
@@ -79,8 +78,9 @@ export default function Projects() {
         <Note p={scanner} /><Study p={scanner} start />
       </article>
 
+      <div data-cover className="mt-28 md:mt-44">
       {/* 2. Violet node editor: the flow runs edge to edge */}
-      <article id="crypto" className="mt-28 bg-[#0a0720] pt-16 pb-14 md:mt-44 md:pt-24 md:pb-20">
+      <article id="crypto" className="bg-[#0a0720] pt-16 pb-14 md:pt-24 md:pb-20">
         <div className="wrap">
           <p className="text-[#b9aee6]">{crypto.period}</p>
           <h3 className={`mt-3 max-w-[17ch] ${big}`}>{crypto.title}</h3>
@@ -91,31 +91,32 @@ export default function Projects() {
         <div className="wrap"><Note p={crypto} /><Study p={crypto} /></div>
       </article>
 
-      {/* 3. The one daylight section */}
-      <article id="bmc" className="bg-[#e6eefc] py-16 text-[#071a45] md:py-28">
+      {/* 3. Deep blue browser stage */}
+      <article id="bmc" className="bg-[#061433] py-16 md:py-28">
         <div className="wrap">
           <div className="grid gap-x-14 lg:grid-cols-[1.35fr_1fr] lg:items-end">
             <h3 className={big}>{bmc.title}</h3>
-            <div className="mt-4"><p className="text-[#3d5683]">{bmc.period}</p><p className="mt-2 text-xl">{bmc.summary}</p></div>
+            <div className="mt-4"><p className="text-soft">{bmc.period}</p><p className="mt-2 text-xl">{bmc.summary}</p></div>
           </div>
-          <Tools list={bmc.tools} tone="#0b3fb8" />
+          <Tools list={bmc.tools} tone="#8fb2ff" />
           <div className="mt-10 md:mt-14"><School /></div>
-          <Note p={bmc} light /><Study p={bmc} light />
+          <Note p={bmc} /><Study p={bmc} />
         </div>
       </article>
 
       {/* 4. Instrument view: the simulation fills the screen */}
-      <article id="iot" className="bg-[#010a0e] pb-16 md:pb-24">
+      <article id="iot" className="bg-[#030a18] pb-16 md:pb-24">
         <div className="wrap pt-16 md:pt-28">
           <h3 className="text-[clamp(2.4rem,7.4vw,6.8rem)] leading-[.96]">{iot.title}</h3>
           <div className="mt-5 grid gap-x-14 md:grid-cols-[1.4fr_1fr] md:items-end">
             <div><p className="text-soft">{iot.period}</p><p className="mt-2 max-w-[52ch] text-xl">{iot.summary}</p><Tools list={iot.tools} tone="#35e0ff" /></div>
-            <p className="mt-6 text-lg font-semibold text-cyan md:text-right">Move your pointer or finger over it to block the robot’s path.</p>
+            <p className="mt-6 max-w-[34ch] text-lg text-[#c0cde8]">Tap the floor to drop a block, or press “Block its path”, and watch the robot find another way to the flag.</p>
           </div>
+          <div className="mt-9"><Robot /></div>
+          <Note p={iot} /><Study p={iot} />
         </div>
-        <div className="mt-8 border-y border-[#12404f] bg-[#02141b]"><Robot /></div>
-        <div className="wrap"><Note p={iot} /><Study p={iot} /></div>
       </article>
+      </div>
 
       <div className="wrap flex flex-wrap items-center justify-between gap-6 py-16 md:py-24">
         <p className="text-2xl font-semibold md:text-4xl" style={{ fontStretch: '118%' }}>More of my code is on GitHub.</p>

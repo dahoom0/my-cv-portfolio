@@ -35,7 +35,7 @@ export default function Nav() {
 
   return (
     <header className="fixed inset-x-0 top-3 z-50 px-3">
-      <nav aria-label="Main" className="mx-auto max-w-[1000px] rounded-2xl border border-line bg-[#03060ed9] px-4 backdrop-blur-lg">
+      <nav aria-label="Main" className="mx-auto max-w-[1000px] rounded-2xl border border-line bg-[#050a17f2] px-4">
         <div className="flex h-14 items-center justify-between">
           <Logo />
           <ul className="hidden gap-1 md:flex">

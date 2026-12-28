@@ -219,7 +219,7 @@ export function createScene(canvas: HTMLCanvasElement, phone: boolean) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: phone ? 'low-power' : 'high-performance' });
   renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
   renderer.autoClear = false;
-  let ratio = Math.min(devicePixelRatio, phone ? 1.4 : 1.6);
+  let ratio = Math.min(devicePixelRatio, phone ? 1.25 : 1.35);
   const scene = new THREE.Scene(), group = new THREE.Group();
   const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 40);
   scene.add(group);
@@ -238,7 +238,7 @@ export function createScene(canvas: HTMLCanvasElement, phone: boolean) {
   };
   const backScene = new THREE.Scene();
   backScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
-    uniforms: bg, depthTest: false, depthWrite: false, defines: { OCT: phone ? 2 : 4 },
+    uniforms: bg, depthTest: false, depthWrite: false, defines: { OCT: 3 },
     vertexShader: 'varying vec2 vP; void main(){ vP = position.xy; gl_Position = vec4(position.xy, 0., 1.); }',
     fragmentShader: /* glsl */ `
       varying vec2 vP; uniform float uTime, uAspect, uLight, uSize, uScroll; uniform vec2 uAt; uniform vec3 uCol;
@@ -255,13 +255,23 @@ export function createScene(canvas: HTMLCanvasElement, phone: boolean) {
         float shafts = pow(n(vec2(a * 5. + uTime * .03, uTime * .05)) * n(vec2(a * 11. - uTime * .04, 3.)), 1.3);
         col += uCol * uLight * (.2 * exp(-r * r * 1.5) + .3 * shafts * exp(-r * 1.15) * smoothstep(.15, .8, r));
         col *= 1. - .35 * dot(vP, vP) * .5;
-        gl_FragColor = vec4(col + (h(gl_FragCoord.xy) - .5) / 200., 1.);
+        gl_FragColor = vec4(col, 1.);
       }`,
   })));
   const flat = new THREE.Camera();
+  // The backdrop is soft, so it is drawn small, every other frame, and stretched to fit
+  const soft = new THREE.WebGLRenderTarget(64, 36, { type: THREE.HalfFloatType, depthBuffer: false });
+  const blit = new THREE.Scene();
+  blit.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
+    uniforms: { uT: { value: soft.texture } }, depthTest: false, depthWrite: false,
+    vertexShader: 'varying vec2 vU; void main(){ vU = uv; gl_Position = vec4(position.xy, 0., 1.); }',
+    fragmentShader: `uniform sampler2D uT; varying vec2 vU;
+      void main(){ float n = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453); gl_FragColor = vec4(texture2D(uT, vU).rgb + (n - .5) / 160., 1.); }`,
+  })));
+  let even = false;
 
   /* 2. Stars at several depths, for parallax */
-  const starGeo = new THREE.BufferGeometry(), starN = phone ? 500 : 1500, sp: number[] = [], ss: number[] = [];
+  const starGeo = new THREE.BufferGeometry(), starN = phone ? 400 : 900, sp: number[] = [], ss: number[] = [];
   for (let i = 0; i < starN; i++) { sp.push(span(11), span(8), -1 - rnd() * 12); ss.push(rnd()); }
   set(starGeo, 'position', sp, 3); set(starGeo, 'aSeed', ss, 1);
   const stars = new THREE.Points(starGeo, new THREE.ShaderMaterial({
@@ -275,11 +285,12 @@ export function createScene(canvas: HTMLCanvasElement, phone: boolean) {
 
   /* 3. The particles that take every shape */
   const forms = [orb(phone ? 800 : 1700), ai(), security(), cloud(), field(), tower(), portal()];
-  const N = phone ? 5200 : 17000;
+  const N = phone ? 4500 : 12000;
   const pg = new THREE.BufferGeometry();
   forms.forEach((f, k) => {
     const d = new Float32Array(N * 3);
-    for (let i = 0; i < N; i++) f.point(i, N).toArray(d, i * 3);
+    // shuffled order, so drawing fewer particles still leaves whole shapes
+    for (let i = 0; i < N; i++) f.point((i * 7919) % N, N).toArray(d, i * 3);
     set(pg, k ? `aP${k}` : 'position', d, 3);
   });
   const seeds: number[] = [];
@@ -376,7 +387,7 @@ export function createScene(canvas: HTMLCanvasElement, phone: boolean) {
   group.add(core);
 
   /* Motion state */
-  let place: Place = 'hero', preview: Shape | null = null, burst = -1, time = 0, intro = 0, scroll = 0, slow = 0, frames = 0;
+  let place: Place = 'hero', preview: Shape | null = null, burst = -1, time = 0, intro = 0, scroll = 0, slow = 16, frames = 0, level = 0;
   const w1 = new Array(7).fill(0), w2 = new Array(7).fill(0); w1[4] = w2[4] = 1; // everything starts scattered
   const pose: Pose = { ...POSES.hero.wide, light: 0 };
   const aim = { x: 0, y: 0 }, look = { x: 0, y: 0 };
@@ -385,17 +396,17 @@ export function createScene(canvas: HTMLCanvasElement, phone: boolean) {
   const resize = () => {
     const w = canvas.clientWidth, h = canvas.clientHeight;
     if (!w || !h) return;
-    renderer.setPixelRatio(ratio); renderer.setSize(w, h, false);
+    renderer.setPixelRatio(ratio); renderer.setSize(w, h, false); soft.setSize(Math.ceil(w / 5), Math.ceil(h / 5));
     camera.aspect = u.uAspect.value = w / h; camera.updateProjectionMatrix();
     u.uPx.value = ratio * Math.min(1.25, Math.max(0.72, h / 900));
   };
   const settle = (dt: number) => {
     const shape = (place === 'hero' && preview) || POSES[place].shape;
-    const k = 1 - Math.exp(-dt * 3.4);
+    const k = 1 - Math.exp(-dt * 5.6);
     let sum = 0;
     SHAPES.forEach((name, i) => { w1[i] += ((name === shape ? 1 : 0) - w1[i]) * k; w2[i] += (w1[i] - w2[i]) * k; sum += w2[i]; });
     SHAPES.forEach((_, i) => { u.uW.value[i] = Math.max(1e-4, w2[i] / sum); });
-    const to = POSES[place][camera.aspect > 0.95 ? 'wide' : 'tall'], p = 1 - Math.exp(-dt * 2.6);
+    const to = POSES[place][camera.aspect > 0.95 ? 'wide' : 'tall'], p = 1 - Math.exp(-dt * 4.2);
     // On narrower wide screens, keep the shape from leaving the edge
     const fit = camera.aspect > 0.95 ? Math.min(1, camera.aspect / 1.55) : 1;
     const aside = place === 'hero' && preview && camera.aspect > 0.95; // keep the previews clear of the hero text
@@ -403,9 +414,9 @@ export function createScene(canvas: HTMLCanvasElement, phone: boolean) {
     (Object.keys(pose) as (keyof Pose)[]).forEach((key) => { pose[key] += (goal[key] - pose[key]) * p; });
   };
   const render = (dt: number) => {
-    time += dt; intro = Math.min(1, intro + dt / 2.6);
+    time += dt; intro = Math.min(1, intro + dt / 1.7);
     settle(dt);
-    if (burst >= 0) { burst += dt / 1.5; if (burst > 1) burst = -1; }
+    if (burst >= 0) { burst += dt / 1.1; if (burst > 1) burst = -1; }
     u.uTime.value = time; u.uBurst.value = burst;
     const e = 1 - Math.pow(1 - intro, 3), m = 1 - Math.exp(-dt * 4);
     look.x += (aim.x - look.x) * m; look.y += (aim.y - look.y) * m;
@@ -426,7 +437,8 @@ export function createScene(canvas: HTMLCanvasElement, phone: boolean) {
     const at = group.position.clone().project(camera);
     bg.uAt.value.set(at.x, at.y); bg.uSize.value = 0.35 + pose.scale * 0.62; bg.uScroll.value = scroll;
     bg.uCol.value.setRGB(0, 0, 0); u.uTint.value.forEach((c, i) => { bg.uCol.value.r += c.r * W[i]; bg.uCol.value.g += c.g * W[i]; bg.uCol.value.b += c.b * W[i]; });
-    renderer.clear(); renderer.render(backScene, flat); renderer.render(scene, camera);
+    if ((even = !even)) { renderer.setRenderTarget(soft); renderer.render(backScene, flat); renderer.setRenderTarget(null); }
+    renderer.render(blit, flat); renderer.render(scene, camera);
   };
   resize();
   return {
@@ -436,7 +448,9 @@ export function createScene(canvas: HTMLCanvasElement, phone: boolean) {
     /** Call with real frame times. Lowers the resolution when a device can't keep up. */
     watch(ms: number) {
       slow = slow * 0.95 + ms * 0.05;
-      if (++frames > 90 && slow > 24 && ratio > 0.7) { ratio = Math.max(0.7, ratio * 0.8); frames = 0; resize(); }
+      if (++frames < 40 || slow < 20 || level >= 4) return;
+      level++; frames = 0; slow = 16;
+      if (level % 2) { ratio = Math.max(0.7, ratio * 0.78); resize(); } else pg.setDrawRange(0, Math.round(N * (level === 2 ? 0.65 : 0.4)));
     },
     go(p: Place) { place = p; },
     preview(sh: Shape | null) { preview = sh; },
