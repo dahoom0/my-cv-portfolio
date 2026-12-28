@@ -39,10 +39,11 @@ export default function Hero() {
   return (
     <section data-scene="hero" className="relative flex min-h-svh flex-col overflow-hidden">
       {!live && <img src={poster} alt="" className="absolute top-14 left-1/2 w-[92vw] max-w-[560px] -translate-x-1/2 mix-blend-screen lg:top-1/2 lg:right-[2vw] lg:left-auto lg:w-[52vw] lg:max-w-[860px] lg:translate-x-0 lg:-translate-y-1/2" />}
+      <div data-anchor className="absolute inset-x-0 top-[4.5rem] h-[29svh] lg:hidden" />
       <div className="shade-b absolute inset-0 lg:hidden" />
       <div className="shade-l absolute inset-0 hidden lg:block" />
       <div className="absolute inset-x-0 bottom-0 hidden h-48 bg-gradient-to-t from-[#020409] to-transparent lg:block" />
-      <motion.div style={{ y, opacity: fade }} className="wrap relative flex flex-1 flex-col justify-end pt-[44svh] pb-7 lg:justify-center lg:pt-28 lg:pb-6">
+      <motion.div style={{ y, opacity: fade }} className="wrap relative flex flex-1 flex-col justify-end pt-[37svh] pb-5 lg:justify-center lg:pt-28 lg:pb-6">
         <h1 className="text-[clamp(2.7rem,8.1vw,8.2rem)] leading-[.94] tracking-[-.035em]" aria-label={profile.name}>
           {profile.name.split(' ').map((w, i) => (
             <span key={w} className="-mb-[.12em] block overflow-hidden pb-[.16em]" aria-hidden>
@@ -53,9 +54,9 @@ export default function Hero() {
           ))}
         </h1>
         <motion.div {...rise(0.35)}>
-          <p className="mt-5 text-xl font-semibold text-sky md:text-[1.7rem]">{profile.role}</p>
-          <p className="mt-3 max-w-[50ch] text-[#d3deF4] md:text-lg">{profile.intro}</p>
-          <div className="mt-6 flex flex-wrap gap-3">
+          <p className="mt-3 text-lg font-semibold text-sky md:mt-5 md:text-[1.7rem]">{profile.role}</p>
+          <p className="mt-2 max-w-[50ch] text-[15.5px] leading-normal text-[#d3deF4] md:mt-3 md:leading-relaxed md:text-lg">{profile.intro}</p>
+          <div className="mt-4 flex flex-wrap gap-3 md:mt-6">
             <Magnetic href="#projects" className="btn btn-main">See my projects</Magnetic>
             <Magnetic href="#contact" className="btn btn-line bg-black/40">Contact me</Magnetic>
           </div>

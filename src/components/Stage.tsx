@@ -35,14 +35,21 @@ export default function Stage() {
       if (import.meta.env.MODE === 'test') console.info('scene built in', Math.round(performance.now() - t0));
       world.attach(w); clearTimeout(giveUp); endLoader();
 
+      // Each section can hold a [data-anchor] box: on narrow screens its shape stays inside that box
+      let anchor: Element | null = null;
+      w.follow(() => {
+        if (!anchor) return null;
+        const r = anchor.getBoundingClientRect();
+        return { middle: r.top + r.height / 2, height: r.height };
+      });
       const io = new IntersectionObserver((es) => es.forEach((e) => {
         if (!e.isIntersecting) return;
         const place = (e.target as HTMLElement).dataset.scene as Place;
-        w.go(place);
+        w.go(place); anchor = e.target.querySelector('[data-anchor]');
         // No hover on touch screens, so each chapter plays its effect by itself
         clearTimeout(play);
         if (phone && (place === 'ai' || place === 'security' || place === 'cloud')) play = window.setTimeout(() => w.burst(), 750);
-      }), { rootMargin: '-48% 0px -48% 0px' });
+      }), { rootMargin: innerWidth < innerHeight ? '-58% 0px -40% 0px' : '-48% 0px -48% 0px' });
       document.querySelectorAll('[data-scene]').forEach((s) => io.observe(s));
       // Solid sections hide the 3D world completely, so it rests while they fill the screen
       const covers = [...document.querySelectorAll('[data-cover]')];

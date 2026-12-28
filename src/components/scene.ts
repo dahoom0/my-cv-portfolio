@@ -215,6 +215,9 @@ const COMMON = /* glsl */ `
   }
 `;
 
+// How much room each shape needs around its centre [half width, half height], used to fit it into its section on narrow screens
+const ROOM: Partial<Record<Shape, [number, number]>> = { orb: [1.05, 1.12], ai: [1.8, 1.25], security: [1.32, 1.68], cloud: [1.95, 1.95], portal: [1.6, 1.62] };
+
 export function createScene(canvas: HTMLCanvasElement, phone: boolean) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: phone ? 'low-power' : 'high-performance' });
   renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
@@ -400,6 +403,8 @@ export function createScene(canvas: HTMLCanvasElement, phone: boolean) {
     camera.aspect = u.uAspect.value = w / h; camera.updateProjectionMatrix();
     u.uPx.value = ratio * Math.min(1.25, Math.max(0.72, h / 900));
   };
+  /** On narrow screens the page reports where the current section wants its shape (in pixels). */
+  let spot: () => { middle: number; height: number } | null = () => null;
   const settle = (dt: number) => {
     const shape = (place === 'hero' && preview) || POSES[place].shape;
     const k = 1 - Math.exp(-dt * 5.6);
@@ -411,7 +416,14 @@ export function createScene(canvas: HTMLCanvasElement, phone: boolean) {
     const fit = camera.aspect > 0.95 ? Math.min(1, camera.aspect / 1.55) : 1;
     const calm = place === 'hero' && preview, aside = calm && camera.aspect > 0.95; // keep the previews clear of the hero text
     const goal = { ...to, x: (aside ? 1.62 : calm ? 0 : to.x) * fit, y: calm && !aside ? 0.88 : to.y, scale: (aside ? 0.92 : calm ? 0.49 : to.scale) * (POSES[place].shape === 'field' ? 1 : 0.4 + 0.6 * fit) };
-    (Object.keys(pose) as (keyof Pose)[]).forEach((key) => { pose[key] += (goal[key] - pose[key]) * p; });
+    const at = camera.aspect > 0.95 ? null : spot(), room = ROOM[shape];
+    if (at && room) {
+      const half = 6 * Math.tan((35 / 2) * (Math.PI / 180)), px = (2 * half) / canvas.clientHeight;
+      goal.x = 0; goal.y = half - at.middle * px;
+      if (shape === 'cloud') goal.y += 0.1; // the towers stand on a floor, so their centre sits low
+      goal.scale = Math.min((half * camera.aspect * 1.04) / room[0], (at.height * px) / 2 / room[1], 0.78);
+    }
+    (Object.keys(pose) as (keyof Pose)[]).forEach((key) => { pose[key] += (goal[key] - pose[key]) * (at && room && key === 'y' ? 1 - Math.exp(-dt * 11) : p); });
   };
   const render = (dt: number) => {
     time += dt; intro = Math.min(1, intro + dt / 1.7);
@@ -455,6 +467,7 @@ export function createScene(canvas: HTMLCanvasElement, phone: boolean) {
     go(p: Place) { place = p; },
     preview(sh: Shape | null) { preview = sh; },
     burst() { burst = 0; },
+    follow(f: typeof spot) { spot = f; },
     busy: () => intro < 1 || burst >= 0 || Math.max(...u.uW.value) < 0.985,
     scrollTo(y: number) { scroll = y; },
     pointer(x: number, y: number, on: boolean) { aim.x = on ? x : 0; aim.y = on ? y : 0; pushing = on ? 1 : 0; },

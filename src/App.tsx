@@ -56,7 +56,7 @@ function Contact() {
   ];
   return (
     <section id="contact" data-scene="contact" className="relative flex min-h-svh flex-col justify-center pt-28 pb-8">
-      <div className="wrap flex flex-1 flex-col items-center justify-center py-16 text-center">
+      <div data-anchor className="wrap flex flex-1 flex-col items-center justify-center py-20 text-center">
         <Title className="text-[clamp(2.7rem,8.4vw,8rem)]">Start a conversation</Title>
         <p className="mt-6 max-w-[46ch] text-lg text-[#d3def4] md:text-xl">I’m looking for an opportunity to build secure, intelligent and scalable digital solutions.</p>
         <Magnetic href={`mailto:${profile.email}`} className="btn btn-main mt-9 min-h-16 px-6 text-[1.05rem] md:px-9 md:text-2xl">

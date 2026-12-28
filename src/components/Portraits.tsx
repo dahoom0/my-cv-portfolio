@@ -49,7 +49,7 @@ export function Portrait() {
 /** Graduation banner: the cap flies up from his hand as the page scrolls. */
 export function Graduation() {
   const ref = useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start 85%', 'end 60%'] });
+  const { scrollYProgress } = useScroll({ target: ref, offset: innerWidth < 768 ? ['start 92%', 'start 50%'] : ['start 85%', 'end 60%'] });
   const p = useSpring(scrollYProgress, { stiffness: 160, damping: 26 });
   const still = prefersReduced();
   const y = useTransform(p, [0, 1], ['125%', '-42%']), x = useTransform(p, [0, 1], ['60%', '0%']), rotate = useTransform(p, [0, 1], [70, -6]);
